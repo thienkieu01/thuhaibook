@@ -45,6 +45,10 @@ export class BlogController {
   }
 
   @UseGuards(AuthGuard('jwt'))
+  @Get('books')
+  getBooksForBlog() {
+    return this.blogService.getAllBooks();
+  }
   @Get('my-posts')
   getMyPosts(@Request() req: any) {
     return this.blogService.getMyPosts(req.user.UserID);

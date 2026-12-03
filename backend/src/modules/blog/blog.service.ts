@@ -316,7 +316,7 @@ export class BlogService {
         UserID: userId,
         BookID: dto.bookId || null,
         Content: dto.content,
-        Status: 'PENDING',
+        Status: 'PUBLISHED',
         images:
           urls.length > 0
             ? { create: urls.map((url) => ({ ImageUrl: url })) }
@@ -327,7 +327,7 @@ export class BlogService {
 
     return {
       success: true,
-      message: 'Đăng bài blog thành công, bài viết đang chờ duyệt',
+      message: 'Đăng bài blog thành công.',
       data: post,
     };
   }
@@ -353,7 +353,7 @@ export class BlogService {
         ParentID: targetParentId,
         BookID: parentPost.BookID,
         Content: dto.content,
-        Status: 'PENDING',
+        Status: 'PUBLISHED',
       },
       include: {
         user: { select: { UserID: true, Username: true, Avatar: true, FirstName: true, LastName: true } },
@@ -362,9 +362,22 @@ export class BlogService {
 
     return {
       success: true,
-      message: 'Đã gửi bài nối tiếp, đang chờ duyệt',
+      message: 'Đã gửi bài nối tiếp thành công',
       data: comment,
     };
+  }
+  async getAllBooks() {
+    const books = await this.prisma.books.findMany({
+      select: {
+        BookID: true,
+        Title: true,
+        CoverImage: true,
+        Status: true,
+      },
+      orderBy: { Title: 'asc' },
+    });
+
+    return { success: true, data: books };
   }
 
   async toggleLike(userId: string, postId: string) {

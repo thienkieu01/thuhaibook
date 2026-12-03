@@ -83,7 +83,8 @@ export const api = {
 
   // ---- Blog ----
   blog: (q) => get('/blog', q), // backend chỉ nhận bookId, search
-  blogPost: (id, userId) => get(`/blog/${id}`, { userId }),
+blogBooks: () => get('/blog/books'),
+blogPost: (id, userId) => get(`/blog/${id}`, { userId }),
   myPosts: () => get('/blog/my-posts'),
   createPost: (b) => post('/blog', b),
   createComment: (b) => post('/blog/comments', b),
