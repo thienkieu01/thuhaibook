@@ -71,7 +71,7 @@ export const api = {
   // ---- Orders ----
   createOrder: (b) => post('/orders', b),
   orders: () => get('/orders'),
-  cancelOrder: (id) => patch(`/orders/${id}/cancel`),
+  cancelOrder: (id, body) => patch(`/orders/${id}/cancel`, body),
   shippingFee: (address) => post('/orders/shipping-fee', { address }),
   tracking: (id) => get(`/orders/${id}/tracking`),
 

@@ -48,15 +48,9 @@ function OrderCard({ o, onChanged }) {
   const [open, setOpen] = useState(false);
   const [track, setTrack] = useState(false);
   const [reviewing, setReviewing] = useState(null);
-  const [busy, setBusy] = useState(false);
   const canCancel = o.Status === 'PENDING' && (!o.delivery || o.delivery.ShippingStatus === 'PENDING');
   const completed = o.Status === 'COMPLETED';
 
-  const cancel = async () => {
-    if (!confirm(`Hủy đơn ${o.OrderCode}?`)) return;
-    setBusy(true);
-    try { await api.cancelOrder(o.OrderID); notify('Đã hủy đơn hàng'); onChanged(); } catch (e) { notify(e.message, 'error'); } finally { setBusy(false); }
-  };
   const svcOf = (copyId) => (o.orderCopyServices || []).filter((s) => s.CopyID === copyId);
 
   return (
@@ -94,7 +88,7 @@ function OrderCard({ o, onChanged }) {
           {track && <Tracking orderId={o.OrderID} />}
         </div>
       )}
-      {canCancel && <footer><button className="x-btn danger sm" onClick={cancel} disabled={busy}>Hủy đơn hàng</button></footer>}
+      {canCancel && <footer><Link to={`/account/orders/${o.OrderID}/cancel`} className="x-btn danger sm">Hủy đơn hàng</Link></footer>}
     </article>
   );
 }
