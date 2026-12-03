@@ -8,8 +8,10 @@ import BookDetail from './pages/BookDetail.jsx';
 import Cart from './pages/Cart.jsx';
 import Checkout from './pages/CheckoutNew.jsx';
 import Account from './pages/Account.jsx';
+import CancelOrder from './pages/account/CancelOrder.jsx';
 import Blog from './pages/Community.jsx';
 import BlogTimeline from './pages/BlogTimeline.jsx';
+import PostDetail from './pages/PostDetail.jsx';
 import Contact from './pages/Contact.jsx';
 import { ForgotPassword, Login, Register } from './pages/Auth.jsx';
 
@@ -37,9 +39,11 @@ export default function App() {
         <Route path="books/:id" element={<BookDetail />} />
         <Route path="blog" element={<Blog />} />
         <Route path="blog/book/:bookId" element={<BlogTimeline />} />
+        <Route path="blog/post/:postId" element={<PostDetail />} />
         <Route path="contact" element={<Contact />} />
         <Route path="cart" element={<Protected><Cart /></Protected>} />
         <Route path="checkout" element={<Protected><Checkout /></Protected>} />
+        <Route path="account/orders/:orderId/cancel" element={<Protected><CancelOrder /></Protected>} />
         <Route path="account" element={<Protected><Account /></Protected>} />
         <Route path="account/:section" element={<Protected><Account /></Protected>} />
         <Route path="*" element={<NotFound />} />

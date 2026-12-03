@@ -5,8 +5,7 @@ import useAsync from '../lib/useAsync.js';
 import { useAuth } from '../context/Auth.jsx';
 import { useCart } from '../context/Cart.jsx';
 import { useToast } from '../context/Toast.jsx';
-import { PageBanner } from '../components/Layout.jsx';
-import { Avatar, Cover, Empty, ErrorBox, Loading, Pagination, Stars } from '../components/ui.jsx';
+import { Cover, ErrorBox, Loading, Pagination, Stars } from '../components/ui.jsx';
 import Icon from '../components/Icon.jsx';
 import { authorsOf, categoriesOf, fmtDate, money, priceRange } from '../lib/format.js';
 
@@ -30,33 +29,31 @@ function ReviewItem({ r, mine, onChanged }) {
   };
 
   return (
-    <li className="review-item">
-      <Avatar user={r.user} />
-      <div className="review-main">
-        <div className="review-head">
-          <strong>{r.user?.FirstName || r.user?.Username}</strong>
-          <span className="muted">{fmtDate(r.CreatedAt)}</span>
-          {r.copy?.ConditionPercent != null && <span className="muted">· bản {r.copy.ConditionPercent}%</span>}
-          {mine && !edit && (
-            <span className="review-actions">
-              <button onClick={() => setEdit(true)} aria-label="Sửa"><Icon n="edit" size={16} /></button>
-              <button onClick={remove} aria-label="Xóa"><Icon n="trash" size={16} /></button>
-            </span>
-          )}
-        </div>
-        {edit ? (
-          <form onSubmit={save} className="review-form">
-            <Stars value={rating} onChange={setRating} size={22} />
-            <textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={3} />
-            <div className="row-gap"><button className="x-btn" disabled={busy}>Lưu</button><button type="button" className="x-btn ghost" onClick={() => setEdit(false)}>Hủy</button></div>
-          </form>
-        ) : (
-          <>
-            <Stars value={r.Rating} size={15} />
-            {r.Comment && <p className="review-text">{r.Comment}</p>}
-          </>
-        )}
+    <li className="bd-review">
+      <div className="bd-review-head">
+        <strong>{r.user?.FirstName || r.user?.Username || 'Bạn đọc'}</strong>
+        <Stars value={r.Rating} size={14} />
       </div>
+      {edit ? (
+        <form onSubmit={save} className="review-form">
+          <Stars value={rating} onChange={setRating} size={22} />
+          <textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={3} />
+          <div className="row-gap"><button className="x-btn sm" disabled={busy}>Lưu</button><button type="button" className="x-btn ghost sm" onClick={() => setEdit(false)}>Hủy</button></div>
+        </form>
+      ) : (
+        <>
+          {r.Comment && <p className="bd-review-text">“{r.Comment}”</p>}
+          <div className="bd-review-foot">
+            <span>{fmtDate(r.CreatedAt)}{r.copy?.ConditionPercent != null && ` · bản ${r.copy.ConditionPercent}%`}</span>
+            {mine && (
+              <span className="review-actions">
+                <button onClick={() => setEdit(true)} aria-label="Sửa"><Icon n="edit" size={15} /></button>
+                <button onClick={remove} aria-label="Xóa"><Icon n="trash" size={15} /></button>
+              </span>
+            )}
+          </div>
+        </>
+      )}
     </li>
   );
 }
@@ -69,10 +66,10 @@ function Reviews({ bookId, onSummary }) {
   if (loading && !data) return <Loading />;
   if (error) return <ErrorBox error={error} onRetry={reload} />;
   const list = data.data || [];
-  if (list.length === 0) return <Empty icon="star" title="Chưa có đánh giá nào" text="Hãy là người đầu tiên chia sẻ cảm nhận sau khi đọc." />;
+  if (list.length === 0) return <p className="bd-empty">Chưa có đánh giá nào. Hãy là người đầu tiên chia sẻ cảm nhận sau khi đọc.</p>;
   return (
     <>
-      <ul className="review-list">
+      <ul className="bd-review-list">
         {list.map((r) => <ReviewItem key={r.ReviewsID} r={r} mine={user?.id === r.UserID} onChanged={reload} />)}
       </ul>
       <Pagination page={data.pagination.page} totalPages={data.pagination.totalPages} onChange={setPage} />
@@ -101,16 +98,24 @@ export default function BookDetail() {
     return [...m.entries()].sort((x, y) => y[0] - x[0]).map(([cond, list]) => [cond, list.sort((x, y) => Number(x.Price) - Number(y.Price))]);
   }, [available]);
 
-  if (loading) return <><PageBanner title="Chi tiết sách" crumbs={[['/books', 'Cửa hàng']]} /><main className="x-main"><Loading /></main></>;
-  if (error) return <><PageBanner title="Chi tiết sách" crumbs={[['/books', 'Cửa hàng']]} /><main className="x-main"><ErrorBox error={error} onRetry={reload} /></main></>;
+  const crumbs = (last) => (
+    <nav className="bd-crumb" aria-label="Breadcrumb">
+      <Link to="/">Trang chủ</Link><span>/</span><Link to="/books">Cửa hàng</Link>{last && <><span>/</span><b>{last}</b></>}
+    </nav>
+  );
+  if (loading) return <main className="bd-page">{crumbs()}<Loading /></main>;
+  if (error) return <main className="bd-page">{crumbs()}<ErrorBox error={error} onRetry={reload} /></main>;
 
   const authors = authorsOf(b);
   const cats = categoriesOf(b);
   const outOfStock = available.length === 0;
   const range = priceRange(available);
-  const copy = available.find((c) => c.CopyID === selected) || null;
+  // Chỉ có 1 bản đang bán thì tự chọn luôn
+  const copy = available.find((c) => c.CopyID === selected) || (available.length === 1 ? available[0] : null);
   const imgs = (copy?.images || []).map((i) => i.ImageUrl);
   const inCart = copy ? cart.has(copy.CopyID) : false;
+  const priceText = copy ? money(copy.Price) : range ? (range[0] === range[1] ? money(range[0]) : `${money(range[0])} – ${money(range[1])}`) : '—';
+  const rated = summary?.totalReviews > 0;
 
   const choose = (c) => { setSelected(c.CopyID); setActive(0); };
   const add = async () => {
@@ -123,92 +128,80 @@ export default function BookDetail() {
   };
 
   return (
-    <>
-      <PageBanner title="Chi tiết sách" crumbs={[['/books', 'Cửa hàng'], [null, b.Title]]} />
-      <main className="x-main wide">
-        <section className="detail-top">
-          <div className="detail-cover"><Cover src={b.CoverImage} title={b.Title} /></div>
-          <div className="detail-info">
-            <div className="chips">{cats.map((c) => <Link key={c.CategoryID} to={`/books?categoryId=${c.CategoryID}`} className="filter">{c.Name}</Link>)}</div>
-            <h1>{b.Title}</h1>
-            <p className="detail-author">{authors.length ? authors.join(', ') : 'Đang cập nhật tác giả'}</p>
-            <div className="detail-rating">
-              <Stars value={summary?.averageRating || 0} />
-              <span>{summary?.totalReviews ? `${summary.averageRating.toFixed(1)} · ${summary.totalReviews} đánh giá` : 'Chưa có đánh giá'}</span>
-            </div>
-            <dl className="detail-meta">
-              <div><dt>Nhà xuất bản</dt><dd>{b.publisher?.Name || '—'}</dd></div>
-              <div><dt>Độ tuổi</dt><dd>{b.AgeGroup || '—'}</dd></div>
-              <div><dt>Bản đang bán</dt><dd>{available.length}</dd></div>
-            </dl>
-            {b.Description && <p className="detail-desc">{b.Description}</p>}
-            <Link to={`/blog/book/${b.BookID}`} className="link-btn"><Icon n="chat" size={14} /> Xem blog ↗</Link>
+    <main className="bd-page">
+      {crumbs(b.Title)}
+
+      <section className="bd-top">
+        <div className="bd-media">
+          <div className="bd-cover">
+            {imgs.length ? <Cover src={imgs[active]} title={`${b.Title} — bản ${copy.ConditionPercent}%`} className="bd-photo" /> : <Cover src={b.CoverImage} title={b.Title} />}
           </div>
-        </section>
-
-        <section className="detail-section">
-          <h2 className="acc-h2"><Icon n="tag" size={24} />Chọn bản sách</h2>
-          <p className="acc-sub">Mỗi bản là một cuốn độc bản với tình trạng và giá riêng.</p>
-          <hr className="acc-rule" />
-          {outOfStock ? (
-            <div className="soldout-box"><span className="x-chip bad">Hết hàng</span><p>Cuốn sách này hiện không còn bản nào đang bán. Bạn vẫn có thể xem blog của sách.</p></div>
-          ) : (
-            <div className="pick-layout">
-              <div className="pick-list">
-                {groups.map(([cond, list]) => (
-                  <div key={cond} className="pick-group">
-                    <div className="pick-cond"><b>Độ mới {cond}%</b><div className="cond-bar"><i style={{ width: `${Math.min(100, cond)}%` }} /></div></div>
-                    <div className="pick-copies">
-                      {list.map((c) => (
-                        <button type="button" key={c.CopyID} className={`pick-copy ${selected === c.CopyID ? 'on' : ''}`} onClick={() => choose(c)} aria-pressed={selected === c.CopyID}>
-                          {money(c.Price)}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="pick-detail">
-                {!copy ? (
-                  <>
-                    <p className="muted">Chưa chọn bản sách</p>
-                    <strong className="copy-price">{range ? (range[0] === range[1] ? money(range[0]) : `${money(range[0])} – ${money(range[1])}`) : '—'}</strong>
-                    <p className="muted small">Chọn một bản ở bên trái để xem ảnh thật, tình trạng và mô tả hư hại.</p>
-                  </>
-                ) : (
-                  <>
-                    <div className="copy-gallery">
-                      <Cover src={imgs[active]} title={`${b.Title} — bản ${copy.ConditionPercent}%`} className="copy-main" />
-                      {imgs.length > 1 && (
-                        <div className="copy-thumbs">
-                          {imgs.map((u, i) => <button type="button" key={u} className={i === active ? 'on' : ''} onClick={() => setActive(i)} aria-label={`Ảnh ${i + 1}`}><img src={u} alt="" /></button>)}
-                        </div>
-                      )}
-                    </div>
-                    <strong className="copy-price">{money(copy.Price)}</strong>
-                    <div className="cond">
-                      <div className="cond-label"><span>Độ mới</span><b>{copy.ConditionPercent}%</b></div>
-                      <div className="cond-bar"><i style={{ width: `${Math.min(100, copy.ConditionPercent)}%` }} /></div>
-                    </div>
-                    <p className="copy-damage">{copy.DamageDescription ? <><b>Mô tả hư hại:</b> {copy.DamageDescription}</> : 'Không ghi nhận hư hại đáng kể.'}</p>
-                  </>
-                )}
-                <button className="x-btn" disabled={busy || inCart} onClick={add}>
-                  <Icon n="cart" size={18} />{inCart ? 'Đã trong giỏ hàng' : 'Thêm vào giỏ'}
-                </button>
-              </div>
+          {imgs.length > 1 && (
+            <div className="copy-thumbs">
+              {imgs.map((u, i) => <button type="button" key={u} className={i === active ? 'on' : ''} onClick={() => setActive(i)} aria-label={`Ảnh ${i + 1}`}><img src={u} alt="" /></button>)}
             </div>
           )}
-        </section>
+        </div>
 
-        <section className="detail-section">
-          <h2 className="acc-h2"><Icon n="star" size={24} />Đánh giá của độc giả</h2>
-          <p className="acc-sub">Bạn có thể đánh giá sau khi đơn hàng chứa bản sách này được giao thành công — vào “Đơn hàng của tôi”.</p>
-          <hr className="acc-rule" />
+        <div className="bd-info">
+          <h1>{b.Title}</h1>
+          <p className={`bd-author ${authors.length ? '' : 'none'}`}>{authors.length ? authors.join(', ') : 'Đang cập nhật tác giả'}</p>
+          <div className="bd-rating">
+            <Stars value={summary?.averageRating || 0} size={13} />
+            {rated ? <><b>{summary.averageRating.toFixed(1)}</b><span>· {summary.totalReviews} đánh giá</span></> : <span>Chưa có đánh giá</span>}
+          </div>
+
+          <div className="bd-price-row">
+            <strong className="bd-price">{priceText}</strong>
+            {outOfStock ? <span className="bd-stock out">Hết hàng</span> : <span className="bd-stock">Còn {available.length} bản đang bán</span>}
+          </div>
+
+          {available.length > 1 && (
+            <div className="bd-picker">
+              <p className="bd-picker-title">Chọn bản sách <small>— mỗi bản là một cuốn độc bản, tình trạng và giá riêng</small></p>
+              {groups.map(([cond, list]) => (
+                <div key={cond} className="bd-pick-row">
+                  <span className="bd-pick-cond">Độ mới {cond}%</span>
+                  <div className="bd-pick-copies">
+                    {list.map((c) => (
+                      <button type="button" key={c.CopyID} className={`pick-copy ${copy?.CopyID === c.CopyID ? 'on' : ''}`} onClick={() => choose(c)} aria-pressed={copy?.CopyID === c.CopyID}>{money(c.Price)}</button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="bd-actions">
+            {!outOfStock && <button className="bd-add" disabled={busy || inCart} onClick={add}>{inCart ? 'Đã trong giỏ hàng' : 'Thêm vào giỏ hàng'}</button>}
+            <Link to={`/blog?bookId=${b.BookID}`} className="bd-ghost">Xem blog</Link>
+          </div>
+          {outOfStock && <p className="bd-note">Cuốn sách này hiện không còn bản nào đang bán. Bạn vẫn có thể xem blog của sách.</p>}
+
+          <dl className="bd-meta">
+            <div><dt>Nhà xuất bản</dt><dd>{b.publisher?.Name || '—'}</dd></div>
+            <div><dt>Độ tuổi</dt><dd>{b.AgeGroup || '—'}</dd></div>
+            {cats.length > 0 && <div><dt>Thể loại</dt><dd>{cats.map((c, i) => <span key={c.CategoryID}>{i > 0 && ', '}<Link to={`/books?categoryId=${c.CategoryID}`}>{c.Name}</Link></span>)}</dd></div>}
+            <div><dt>Bản đang bán</dt><dd>{available.length}</dd></div>
+            {copy && <div><dt>Độ mới</dt><dd>{copy.ConditionPercent}%<span className="cond-bar bd-cond"><i style={{ width: `${Math.min(100, copy.ConditionPercent)}%` }} /></span></dd></div>}
+            {copy && <div><dt>Tình trạng</dt><dd className="normal">{copy.DamageDescription || 'Không ghi nhận hư hại đáng kể.'}</dd></div>}
+          </dl>
+        </div>
+      </section>
+
+      <section className="bd-bottom">
+        <div className="bd-about">
+          <h2>Giới thiệu tác phẩm</h2>
+          <hr />
+          {b.Description ? <p className="bd-desc">{b.Description}</p> : <p className="bd-empty">Chưa có mô tả cho cuốn sách này.</p>}
+        </div>
+        <div className="bd-reviews">
+          <div className="bd-reviews-head"><h2>Đánh giá từ bạn đọc</h2>{rated && <small>{summary.totalReviews} đánh giá</small>}</div>
+          <hr />
           <Reviews bookId={b.BookID} onSummary={setSummary} />
-        </section>
-      </main>
-    </>
+          <p className="bd-note">Bạn có thể đánh giá sau khi đơn hàng chứa bản sách này được giao thành công — vào “Đơn hàng của tôi”.</p>
+        </div>
+      </section>
+    </main>
   );
 }
