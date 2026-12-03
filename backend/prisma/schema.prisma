@@ -22,6 +22,8 @@ model Users {
   Phone        String   @unique
   PasswordHash String
   Avatar       String?
+  ResetCode           String?
+  ResetCodeExpiresAt  DateTime?
   Role         String   @default("USER") // GUEST, USER, ADMIN
   Status       String   @default("ACTIVE") // ACTIVE, LOCKED
   CreatedAt    DateTime @default(now())

@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import { randomInt } from 'crypto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { LoginDto } from './dto/login.dto';
@@ -47,14 +48,18 @@ export class AuthService {
 
     
 
-    await this.mailService.sendEmailOrSms({
-      email: user.Email,
-      phone: !user.Email ? user.Phone : null,
-      subject: '[Thư Hải] Đăng ký tài khoản thành công',
-      text:
-        `Xin chào ${user.FirstName} ${user.LastName},\n` +
-        `Tài khoản "${user.Username}" của bạn tại hệ thống sách cũ Thư Hải đã được tạo thành công.`,
-    });
+    try {
+      await this.mailService.sendEmailOrSms({
+        email: user.Email,
+        phone: !user.Email ? user.Phone : null,
+        subject: '[Thư Hải] Đăng ký tài khoản thành công',
+        text:
+          `Xin chào ${user.FirstName} ${user.LastName},\n` +
+          `Tài khoản "${user.Username}" của bạn tại hệ thống sách cũ Thư Hải đã được tạo thành công.`,
+      });
+    } catch (err) {
+      console.error('Gửi email/SMS chào mừng thất bại:', err);
+    }
 
     const payload = { sub: user.UserID, role: user.Role };
     return {
@@ -174,63 +179,79 @@ export class AuthService {
     return { message: 'Đổi mật khẩu thành công' };
   }
   async forgotPassword(dto: ForgotPasswordDto) {
-  const user = await this.prisma.users.findFirst({
-    where: {
-      OR: [{ Email: dto.identifier }, { Phone: dto.identifier }],
-    },
-  });
+    const identifier = dto.identifier.trim();
+    const user = await this.prisma.users.findFirst({
+      where: {
+        OR: [{ Email: identifier }, { Phone: identifier }],
+      },
+    });
 
-  if (!user) {
-    throw new NotFoundException('Không tìm thấy tài khoản với Email hoặc SĐT này');
+    if (!user) {
+      throw new NotFoundException('Không tìm thấy tài khoản với Email hoặc SĐT này');
+    }
+
+    const otpCode = randomInt(100000, 999999).toString();
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+
+    await this.prisma.users.update({
+      where: { UserID: user.UserID },
+      data: {
+        ResetCode: otpCode,
+        ResetCodeExpiresAt: expiresAt,
+      },
+    });
+
+    const channel = user.Email ? `Email (${user.Email})` : `SMS (${user.Phone})`;
+
+    try {
+      await this.mailService.notifyUser({
+        email: user.Email,
+        phone: !user.Email ? user.Phone : null,
+        subject: 'Đặt lại mật khẩu tài khoản Thư Hải',
+        text:
+          `Xin chào ${user.FirstName} ${user.LastName},\n` +
+          `Mã đặt lại mật khẩu của bạn (có hiệu lực trong 15 phút) là: ${otpCode}`,
+      });
+    } catch (err) {
+      console.error('Gửi mã đặt lại mật khẩu thất bại:', err);
+    }
+
+    return {
+      message: `Mã đặt lại mật khẩu có hiệu lực 15 phút đã được gửi qua ${channel}`,
+    };
   }
 
-  /*if (user.Status === 'LOCKED') {
-    throw new ForbiddenException('Tài khoản đã bị khóa, không thể đặt lại mật khẩu');
-  }*/
+  async resetPassword(dto: ResetPasswordDto) {
+    const identifier = dto.identifier.trim();
+    const code = dto.code.trim();
 
-  // Tạo mã token có chữ ký và hạn dùng 15 phút
-  const resetToken = this.jwtService.sign(
-    { sub: user.UserID, purpose: 'RESET_PASSWORD' },
-    { expiresIn: '15m' },
-  );
+    const user = await this.prisma.users.findFirst({
+      where: {
+        OR: [{ Email: identifier }, { Phone: identifier }],
+      },
+    });
 
-  // Giả lập gửi Email / SMS ra console để lấy mã test
-  const channel = user.Email ? `Email (${user.Email})` : `SMS (${user.Phone})`;
+    if (!user || !user.ResetCode || !user.ResetCodeExpiresAt || user.ResetCode !== code) {
+      throw new BadRequestException('Mã đặt lại mật khẩu không hợp lệ');
+    }
 
-await this.mailService.notifyUser({
-  email: user.Email,
-  phone: !user.Email ? user.Phone : null,
-  subject: 'Đặt lại mật khẩu tài khoản Thư Hải',
-  text:
-    `Xin chào ${user.FirstName} ${user.LastName},\n` +
-    `Mã đặt lại mật khẩu của bạn (có hiệu lực trong 15 phút) là:\n${resetToken}`,
-});
-
-return {
-  message: `Mã/liên kết đặt lại mật khẩu có hiệu lực 15 phút đã được gửi qua ${channel}`,
-  ...(process.env.NODE_ENV !== 'production' ? { devResetToken: resetToken } : {}),
-};
-}
-
-async resetPassword(dto: ResetPasswordDto) {
-  try {
-    const payload = this.jwtService.verify(dto.token);
-    if (payload.purpose !== 'RESET_PASSWORD') {
-      throw new BadRequestException('Token không hợp lệ cho chức năng đặt lại mật khẩu');
+    if (new Date() > user.ResetCodeExpiresAt) {
+      throw new BadRequestException('Mã đặt lại mật khẩu đã hết hạn');
     }
 
     const hashedPassword = await bcrypt.hash(dto.newPassword, 10);
 
     await this.prisma.users.update({
-      where: { UserID: payload.sub },
-      data: { PasswordHash: hashedPassword },
+      where: { UserID: user.UserID },
+      data: {
+        PasswordHash: hashedPassword,
+        ResetCode: null,
+        ResetCodeExpiresAt: null,
+      },
     });
 
     return { message: 'Đặt lại mật khẩu thành công. Vui lòng đăng nhập lại!' };
-  } catch (error) {
-    throw new BadRequestException('Mã đặt lại mật khẩu không hợp lệ hoặc đã hết hạn');
   }
-}
 private validateHcmAddress(address: string) {
   const hcmRegex = /(tp\.?\s*hcm|hồ\s*chí\s*minh|ho\s*chi\s*minh|tphcm)/i;
   if (!hcmRegex.test(address)) {

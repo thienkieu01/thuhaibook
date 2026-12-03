@@ -50,7 +50,8 @@ export const api = {
   updateProfile: (b) => patch('/auth/profile', b),
   changePassword: (b) => patch('/auth/change-password', b),
   forgotPassword: (identifier) => post('/auth/forgot-password', { identifier }),
-  resetPassword: (token, newPassword) => post('/auth/reset-password', { token, newPassword }),
+  resetPassword: ({ identifier, code, newPassword }) =>
+    post('/auth/reset-password', { identifier, code, newPassword }),
   addresses: () => get('/auth/addresses'),
   addAddress: (address) => post('/auth/addresses', { address }),
   updateAddress: (oldAddress, newAddress) => patch('/auth/addresses', { oldAddress, newAddress }),

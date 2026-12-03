@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, MinLength } from 'class-validator';
+import { IsNotEmpty, IsString, Length, MinLength } from 'class-validator';
 
 export class ForgotPasswordDto {
   @IsString()
@@ -8,8 +8,12 @@ export class ForgotPasswordDto {
 
 export class ResetPasswordDto {
   @IsString()
-  @IsNotEmpty()
-  token: string;
+  @IsNotEmpty({ message: 'Vui lòng nhập Email hoặc Số điện thoại' })
+  identifier: string;
+
+  @IsString()
+  @Length(6, 6, { message: 'Mã đặt lại mật khẩu gồm 6 chữ số' })
+  code: string;
 
   @IsString()
   @MinLength(6, { message: 'Mật khẩu mới phải có ít nhất 6 ký tự' })

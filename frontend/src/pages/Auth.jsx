@@ -124,20 +124,34 @@ export function ForgotPassword() {
   const notify = useToast();
   const nav = useNavigate();
   const [step, setStep] = useState('forgot');
+  const [identifier, setIdentifier] = useState('');
   const [info, setInfo] = useState(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
 
   const send = async (e) => {
     e.preventDefault(); setErr(''); setBusy(true);
-    try { setInfo(await api.forgotPassword(e.currentTarget.identifier.value.trim())); setStep('reset'); }
-    catch (ex) { setErr(ex.message); } finally { setBusy(false); }
+    const val = e.currentTarget.identifier.value.trim();
+    try {
+      const res = await api.forgotPassword(val);
+      setIdentifier(val);
+      setInfo(res);
+      setStep('reset');
+    } catch (ex) { setErr(ex.message); } finally { setBusy(false); }
   };
+
   const reset = async (e) => {
     e.preventDefault(); setErr(''); setBusy(true);
     const f = e.currentTarget;
-    try { const r = await api.resetPassword(f.token.value.trim(), f.newPassword.value); notify(r.message || 'Đặt lại mật khẩu thành công'); nav('/login'); }
-    catch (ex) { setErr(ex.message); } finally { setBusy(false); }
+    try {
+      const r = await api.resetPassword({
+        identifier,
+        code: f.code.value.trim(),
+        newPassword: f.newPassword.value,
+      });
+      notify(r.message || 'Đặt lại mật khẩu thành công');
+      nav('/login');
+    } catch (ex) { setErr(ex.message); } finally { setBusy(false); }
   };
 
   if (step === 'forgot') {
@@ -152,12 +166,33 @@ export function ForgotPassword() {
       </Shell>
     );
   }
+
   return (
     <Shell mode="reset">
       <form onSubmit={reset}>
         <p className="auth-info">{info?.message}</p>
-        <div className="auth-field"><label>Mã đặt lại</label><input name="token" defaultValue={info?.devResetToken || ''} placeholder="Dán mã nhận được" required /></div>
-        <div className="auth-field"><label>Mật khẩu mới</label><input name="newPassword" type="password" minLength={6} placeholder="Tối thiểu 6 ký tự" autoComplete="new-password" required /></div>
+        <div className="auth-field">
+          <label>Mã đặt lại</label>
+          <input
+            name="code"
+            type="text"
+            inputMode="numeric"
+            maxLength={6}
+            placeholder="Nhập mã 6 số từ email"
+            required
+          />
+        </div>
+        <div className="auth-field">
+          <label>Mật khẩu mới</label>
+          <input
+            name="newPassword"
+            type="password"
+            minLength={6}
+            placeholder="Tối thiểu 6 ký tự"
+            autoComplete="new-password"
+            required
+          />
+        </div>
         <Err msg={err} />
         <button className="auth-submit" type="submit" disabled={busy}>{busy ? 'Đang cập nhật…' : 'Đặt lại mật khẩu'} <span>↗</span></button>
         <div className="auth-switch"><button type="button" onClick={() => setStep('forgot')}>← Gửi lại mã</button></div>
