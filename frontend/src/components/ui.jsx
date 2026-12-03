@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Icon from './Icon.jsx';
 
 export function Cover({ src, title, className = '' }) {
   const [bad, setBad] = useState(false);
+  // Đổi ảnh (vd. chuyển giữa các ảnh của một bản sách) thì thử tải lại, không giữ trạng thái lỗi của ảnh trước
+  useEffect(() => { setBad(false); }, [src]);
   if (!src || bad) {
     return <div className={`cover-fallback ${className}`} role="img" aria-label={title}><span>{title}</span></div>;
   }
-  return <img className={className} src={src} alt={title} loading="lazy" onError={() => setBad(true)} />;
+  return <img className={className} src={src} alt={title} loading="lazy" referrerPolicy="no-referrer" onError={() => setBad(true)} />;
 }
 
 export function Stars({ value = 0, size = 16, onChange }) {
