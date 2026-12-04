@@ -30,6 +30,14 @@ function NotFound() {
 }
 
 export default function App() {
+  const location = useLocation();
+
+  const hideFloatingContact = [
+    '/login',
+    '/register',
+    '/forgot-password',
+    '/account'
+  ].includes(location.pathname);
   return (
     <>
     <Routes>
@@ -53,7 +61,7 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
-    <FloatingContact />
+    {!hideFloatingContact && <FloatingContact />}
     </>
   );
 }

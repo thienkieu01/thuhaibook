@@ -38,10 +38,8 @@ export default function BuyBack() {
   return (
     <>
       <style>{CSS}</style>
-      <PageBanner title="Thu mua sách cũ" crumbs={[[null, 'Thu mua sách cũ']]} />
       <main className="x-main wide">
         <section className="bb-intro">
-          <div className="eyebrow"><span></span> THU MUA SÁCH CŨ</div>
           <h2 className="contact-title">Sách bạn đã đọc xong, để Thư Hải giúp nó tìm người đọc tiếp theo</h2>
           <p className="contact-intro">Thư Hải nhận thu mua sách cũ còn đọc được với quy trình đơn giản và minh bạch. Bạn chỉ cần gửi thông tin sách, bên mình sẽ đánh giá và báo giá cho bạn.</p>
         </section>
