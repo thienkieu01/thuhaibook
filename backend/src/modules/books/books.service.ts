@@ -80,14 +80,25 @@ export class BooksService {
           }
         : {};
 
+        const categoryIds = categoryId
+  ? String(categoryId)
+      .split(',')
+      .map((id) => id.trim())
+      .filter(Boolean)
+  : [];
+
     const whereCondition: any = {
       Status: 'AVAILABLE',
       ...(isRecommendedFilter !== undefined && { IsRecommended: isRecommendedFilter }),
       ...(publisherId && { PublisherID: publisherId }),
       ...(ageGroup && { AgeGroup: ageGroup }),
-      ...(categoryId && {
-        bookCategories: { some: { CategoryID: categoryId } },
-      }),
+      ...(categoryIds.length > 0 && {
+  bookCategories: {
+    some: {
+      CategoryID: { in: categoryIds },
+    },
+  },
+}),
       ...(authorId && {
         bookAuthors: { some: { AuthorID: authorId } },
       }),
