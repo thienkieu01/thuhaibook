@@ -135,7 +135,7 @@
 .acc-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:48px 24px;border:1px dashed #d9c493;border-radius:10px;background:#f8f1e3;color:var(--wine)}
 .acc-empty h3{margin:8px 0 0;font:600 22px 'Playfair Display',serif}
 .acc-empty p{margin:0;max-width:380px;font-size:14px;line-height:1.7;color:#5c574d}
-.account-empty-view{display:grid;place-items:center;min-height:360px}.account-empty-view .acc-empty{width:min(100%,560px);padding:56px 30px}.account-empty-view .acc-btn-inline{align-self:center;margin-top:12px}
+.account-empty-view{display:grid;place-items:center;min-height:360px}.account-empty-view .acc-empty{width:min(100%,560px);padding:56px 30px}.account-empty-view .acc-btn-inline{display:flex;align-self:center;align-items:center;justify-content:center;margin: top 12px}
 
 /* Footer note */
 .acc-foot{border-top:1px solid var(--gold);margin:0 auto;width:calc(100% - 48px);max-width:1192px;padding:18px 0 22px;text-align:center}

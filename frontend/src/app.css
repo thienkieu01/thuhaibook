@@ -620,3 +620,11 @@ button.cp-all{background:none;border:0;padding:0}
 .cx-blocked h1{margin:0 0 10px;font:500 24px 'Playfair Display',serif;color:#5a1000}.cx-blocked p{margin:0 0 20px;font-size:12px;line-height:1.7;color:#6a6355}
 .cx-blocked .cx-actions{justify-content:flex-start}
 @media (max-width:760px){.cx-page{padding:20px 16px 48px}.cx-layout{grid-template-columns:1fr}.cx-summary{position:static;order:-1}.cx-actions{justify-content:stretch}.cx-actions .cx-btn{flex:1}}
+/* Nút liên hệ nổi (Zalo / Messenger / điện thoại) */
+.fc-wrap{position:fixed;right:22px;bottom:26px;z-index:90;display:flex;flex-direction:column;gap:14px;align-items:flex-end}
+.fc-btn{position:relative;width:56px;height:56px;border-radius:50%;background:#0d5c47;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px #1e181a40;transition:transform .2s,box-shadow .2s}
+.fc-btn:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 12px 26px #1e181a55}
+.fc-tip{position:absolute;right:calc(100% + 14px);top:50%;transform:translate(8px,-50%);background:#fffdf7;color:#5c574d;font-size:13px;white-space:nowrap;padding:12px 20px;border-radius:6px;box-shadow:0 6px 20px #1e181a26;opacity:0;pointer-events:none;transition:.2s}
+.fc-tip:after{content:'';position:absolute;left:100%;top:50%;margin-top:-6px;border:6px solid transparent;border-left-color:#fffdf7}
+.fc-btn:hover .fc-tip,.fc-btn:focus-visible .fc-tip{opacity:1;transform:translate(0,-50%)}
+@media (max-width:760px){.fc-wrap{right:14px;bottom:18px;gap:10px}.fc-btn{width:48px;height:48px}.fc-tip{display:none}}

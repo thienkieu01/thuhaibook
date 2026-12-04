@@ -16,7 +16,7 @@ function Header() {
   const { count } = useCart();
   const nav = useNavigate();
   const close = () => setOpen(false);
-  const left = [['/', 'Trang chủ', true], ['/books', 'Cửa hàng'], ['/blog', 'Cộng đồng']];
+  const left = [['/', 'Trang chủ', true], ['/books', 'Cửa hàng'], ['/blog', 'Cộng đồng'], ['/thu-mua', 'Thu mua sách cũ']];
 
   useEffect(() => {
     let lastY = window.scrollY;
@@ -125,7 +125,7 @@ function Footer() {
           <p>{info?.tagline || 'Một thế giới khác, mở ra từ trang sách.'}</p>
         </div>
         <div><h4>Cửa hàng</h4><Link to="/books">Tất cả sách</Link><Link to="/books?sortBy=createdAt&sortOrder=desc">Sách mới về</Link><Link to="/books?sortBy=price&sortOrder=asc">Giá tốt nhất</Link></div>
-        <div><h4>Cộng đồng</h4><Link to="/blog">Góc chia sẻ</Link><Link to="/account/posts">Bài viết của tôi</Link><Link to="/account/orders">Đơn hàng</Link></div>
+        <div><h4>Cộng đồng</h4><Link to="/blog">Góc chia sẻ</Link><Link to="/thu-mua">Thu mua sách cũ</Link><Link to="/account/posts">Bài viết của tôi</Link><Link to="/account/orders">Đơn hàng</Link></div>
         <div><h4>Liên hệ</h4>
           {info?.email && <a href={`mailto:${info.email}`}>{info.email}</a>}
           {info?.hotline && <a href={`tel:${info.hotline}`}>{info.hotline}</a>}

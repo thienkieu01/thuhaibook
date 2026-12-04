@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
+import FloatingContact from './components/FloatingContact.jsx';
 import { useAuth } from './context/Auth.jsx';
 import { Loading } from './components/ui.jsx';
 import Home from './pages/Home.jsx';
@@ -13,6 +14,7 @@ import Blog from './pages/Community.jsx';
 import BlogTimeline from './pages/BlogTimeline.jsx';
 import PostDetail from './pages/PostDetail.jsx';
 import Contact from './pages/Contact.jsx';
+import BuyBack from './pages/BuyBack.jsx';
 import { ForgotPassword, Login, Register } from './pages/Auth.jsx';
 
 function Protected({ children }) {
@@ -28,7 +30,16 @@ function NotFound() {
 }
 
 export default function App() {
+  const location = useLocation();
+
+  const hideFloatingContact = [
+    '/login',
+    '/register',
+    '/forgot-password',
+    '/account'
+  ].includes(location.pathname);
   return (
+    <>
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
@@ -40,6 +51,7 @@ export default function App() {
         <Route path="blog" element={<Blog />} />
         <Route path="blog/book/:bookId" element={<BlogTimeline />} />
         <Route path="blog/post/:postId" element={<PostDetail />} />
+        <Route path="thu-mua" element={<BuyBack />} />
         <Route path="contact" element={<Contact />} />
         <Route path="cart" element={<Protected><Cart /></Protected>} />
         <Route path="checkout" element={<Protected><Checkout /></Protected>} />
@@ -49,5 +61,7 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
+    {!hideFloatingContact && <FloatingContact />}
+    </>
   );
 }
