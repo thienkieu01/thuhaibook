@@ -8,7 +8,12 @@ import Icon from '../components/Icon.jsx';
 
 const LIMIT = 9;
 const SORTS = [['createdAt:desc', 'Mới nhất'], ['createdAt:asc', 'Cũ nhất'], ['price:asc', 'Giá tăng dần'], ['price:desc', 'Giá giảm dần']];
-const CONDITIONS = [['90', 'Mới 80% – 90%'], ['80', 'Mới 60% – 80%'], ['60', 'Mới 60% (sách cũ)'], ['50', 'Ấn bản hiếm / bìa cứng']];
+const CONDITIONS = [
+  ['80', '90', 'Mới 80% – 90%'],
+  ['60', '80', 'Mới 60% – 80%'],
+  ['0', '60', 'Dưới 60% (sách cũ)'],
+  ['90', '100', 'Trên 90% (như mới)'],
+];
 
 export default function ShopCatalog() {
   const [sp, setSp] = useSearchParams();
@@ -26,7 +31,7 @@ export default function ShopCatalog() {
   };
   const page = Number(get('page', 1)) || 1;
   const sortBy = get('sortBy', 'createdAt'); const sortOrder = get('sortOrder', 'desc');
-  const query = { page, limit: LIMIT, sortBy, sortOrder, search: get('search'), categoryId: get('categoryId'), ageGroup: get('ageGroup'), minPrice: get('minPrice'), maxPrice: get('maxPrice'), minCondition: get('minCondition') };
+  const query = { page, limit: LIMIT, sortBy, sortOrder, search: get('search'), categoryId: get('categoryId'), ageGroup: get('ageGroup'), minPrice: get('minPrice'), maxPrice: get('maxPrice'), minCondition: get('minCondition'), maxCondition: get('maxCondition'), };
   const categories = useAsync(() => api.categories(), []);
   const result = useAsync(() => api.books(query), [sp.toString()]);
   const books = result.data?.data || []; const pg = result.data?.pagination;
@@ -41,7 +46,28 @@ export default function ShopCatalog() {
     <aside className="shop-sidebar"><form onSubmit={submit}>
       <section className="shop-filter search-filter"><label htmlFor="shop-search">TÌM KIẾM</label><div className="shop-searchbox"><Icon n="search" size={16} /><input id="shop-search" ref={searchRef} placeholder="Tên sách, tác giả..." value={draft.search} onChange={(event) => setDraft({ ...draft, search: event.target.value })} /></div></section>
       <section className={`shop-filter accordion ${openSection === 'category' ? 'open' : ''}`}><button type="button" className="shop-filter-toggle" aria-expanded={openSection === 'category'} onClick={() => toggleSection('category')}>THỂ LOẠI <span>⌄</span></button>{openSection === 'category' && <div className="shop-filter-body"><label className="shop-check shop-category-check"><input type="checkbox" checked={selectedCategoryIds.length === 0} onChange={() => update({ categoryId: '' })} />Tất cả sách</label>{(categories.data?.data || []).map((item) => <label className="shop-check shop-category-check" key={item.CategoryID}><input type="checkbox" checked={selectedCategoryIds.includes(item.CategoryID)} onChange={() => update({ categoryId: selectedCategoryIds.includes(item.CategoryID) ? selectedCategoryIds.filter((id) => id !== item.CategoryID).join(',') : [...selectedCategoryIds, item.CategoryID].join(',') })} />{item.Name}</label>)}</div>}</section>
-      <section className={`shop-filter accordion ${openSection === 'condition' ? 'open' : ''}`}><button type="button" className="shop-filter-toggle" aria-expanded={openSection === 'condition'} onClick={() => toggleSection('condition')}>TÌNH TRẠNG SÁCH <span>⌄</span></button>{openSection === 'condition' && <div className="shop-filter-body">{CONDITIONS.map(([value, label]) => <label className="shop-check" key={value}><input type="checkbox" checked={get('minCondition') === value} onChange={() => update({ minCondition: get('minCondition') === value ? '' : value })} />{label}</label>)}</div>}</section>
+      <section className={`shop-filter accordion ${openSection === 'condition' ? 'open' : ''}`}><button type="button" className="shop-filter-toggle" aria-expanded={openSection === 'condition'} onClick={() => toggleSection('condition')}>TÌNH TRẠNG SÁCH <span>⌄</span></button>{openSection === 'condition' && <div className="shop-filter-body">
+  {CONDITIONS.map(([minVal, maxVal, label]) => {
+    const isChecked =
+      get('minCondition') === minVal && get('maxCondition') === maxVal;
+    return (
+      <label className="shop-check" key={`${minVal}-${maxVal}`}>
+        <input
+          type="checkbox"
+          checked={isChecked}
+          onChange={() =>
+            update(
+              isChecked
+                ? { minCondition: '', maxCondition: '' }
+                : { minCondition: minVal, maxCondition: maxVal },
+            )
+          }
+        />
+        {label}
+      </label>
+    );
+  })}
+</div>}</section>
       <section className={`shop-filter accordion ${openSection === 'age' ? 'open' : ''}`}><button type="button" className="shop-filter-toggle" aria-expanded={openSection === 'age'} onClick={() => toggleSection('age')}>ĐỘ TUỔI <span>⌄</span></button>{openSection === 'age' && <div className="shop-filter-body"><select value={get('ageGroup')} onChange={(event) => update({ ageGroup: event.target.value })}><option value="">Mọi nhóm tuổi</option><option value="Thiếu nhi">Thiếu nhi</option><option value="Thanh thiếu niên">Thanh thiếu niên</option><option value="Người lớn">Người lớn</option></select></div>}</section>
       <section className={`shop-filter price-filter accordion ${openSection === 'price' ? 'open' : ''}`}><button type="button" className="shop-filter-toggle" aria-expanded={openSection === 'price'} onClick={() => toggleSection('price')}>KHOẢNG GIÁ (VNĐ) <span>⌄</span></button>{openSection === 'price' && <div className="shop-filter-body"><div><input type="number" min="0" step="1000" placeholder="Từ" value={draft.minPrice} onChange={(event) => setDraft({ ...draft, minPrice: event.target.value })} /><input type="number" min="0" step="1000" placeholder="Đến" value={draft.maxPrice} onChange={(event) => setDraft({ ...draft, maxPrice: event.target.value })} /></div></div>}</section>
       <div className="shop-filter-actions"><button type="submit">Áp dụng</button><button type="button" onClick={clear} disabled={!hasFilters}>Đặt lại</button></div>

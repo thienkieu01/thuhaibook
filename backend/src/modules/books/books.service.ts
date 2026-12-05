@@ -112,15 +112,19 @@ export class BooksService {
     };
 
     const includeConfig = {
-      publisher: true,
-      bookAuthors: { include: { author: true } },
-      bookCategories: { include: { category: true } },
-      copies: {
-        where: { Status: 'AVAILABLE' },
-        include: { images: true },
-        orderBy: { Price: 'asc' as const },
-      },
-    };
+  publisher: true,
+  bookAuthors: { include: { author: true } },
+  bookCategories: { include: { category: true } },
+  copies: {
+    where: {
+      Status: 'AVAILABLE',
+      ...priceRangeFilter,
+      ...conditionRangeFilter,
+    },
+    include: { images: true },
+    orderBy: { Price: 'asc' as const },
+  },
+};
 
     const normalizedSearch = normalizeVietnamese(search);
 

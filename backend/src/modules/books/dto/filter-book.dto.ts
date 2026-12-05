@@ -18,6 +18,8 @@ export class FilterBookDto {
   @IsString()
   publisherId?: string;
 
+  
+
   @IsOptional()
   @IsString()
   ageGroup?: string;
@@ -38,6 +40,12 @@ export class FilterBookDto {
   @IsNumber()
   @Min(0)
   minCondition?: number; // % Mới từ...
+
+  @IsOptional()
+@Type(() => Number)
+@IsNumber()
+@Min(0)
+maxCondition?: number;
 
   @IsOptional()
   @Type(() => Number)
