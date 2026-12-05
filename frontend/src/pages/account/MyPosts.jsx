@@ -23,7 +23,7 @@ export default function MyPosts() {
               {p.ParentID && <span className="x-chip info">Bài nối tiếp</span>}
               <span className="muted">{fmtDateTime(p.CreatedAt)}</span>
             </div>
-            {p.book && <Link className="mypost-book" to={`/blog/book/${p.book.BookID}`}>{p.book.Title}</Link>}
+            {p.book && <Link className="mypost-book" to={`/blog?bookId=${p.book.BookID}`}>{p.book.Title}</Link>}
             <p>{p.Content}</p>
             {p.images?.length > 0 && <div className="post-images">{p.images.map((i) => <img key={i.ImageUrl} src={i.ImageUrl} alt="" loading="lazy" />)}</div>}
             <small className="muted">{p._count?.likes ?? 0} lượt thích · {p._count?.children ?? 0} phản hồi</small>

@@ -112,7 +112,7 @@ export default function Home() {
             : <div className="review-grid">
                 {posts.data.data.slice(0, 3).map((p) => (
                   <article key={p.bookId}>
-                    <Link to={`/blog/book/${p.bookId}`} className="x-mini-post">
+                    <Link to={`/blog?bookId=${p.bookId}`} className="x-mini-post">
                       <Cover src={p.coverImage} title={p.bookTitle} className="x-mini-cover" />
                       <div>
                         <strong>{p.bookTitle}</strong>

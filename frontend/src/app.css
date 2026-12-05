@@ -560,7 +560,7 @@ button.cp-all{background:none;border:0;padding:0}
 .os-sum p{display:flex;justify-content:space-between;gap:10px;margin:7px 0;font-size:10px;color:#786d60}.os-sum p b{color:#3d3930;font-weight:500}
 .os-sum .os-total{margin:10px 0 0;padding-top:10px;border-top:1px solid #e9e2cf;align-items:baseline}.os-sum .os-total span{font-size:11px;color:#3d3930;font-weight:600}.os-sum .os-total b{font:600 18px 'Playfair Display',serif;color:#5a1000}
 .os-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
-.os-btn{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 22px;border:1px solid #5a1000;border-radius:999px;background:#5a1000;color:#fff;font-size:11px;font-weight:600;transition:.2s}.os-btn:hover{background:#3f0b00}
+.os-btn{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 22px;border:1px solid #5a1000;border-radius:999px;background:#5a1000;color:#fff!important;font-size:11px;font-weight:600;transition:.2s}.os-btn:hover{background:#3f0b00}
 .os-btn.ghost{background:transparent;color:#5a1000}.os-btn.ghost:hover{background:#f6e9e2}
 .os-more{margin-top:44px;padding-top:30px;border-top:1px solid #e9e2cf}
 .os-more-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px}
